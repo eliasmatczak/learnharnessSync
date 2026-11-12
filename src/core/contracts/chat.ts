@@ -26,6 +26,8 @@ export interface ChatRecord {
 	title: string;
 	createdAt: string;
 	updatedAt: string;
+	/** Last persisted edit, including changes that leave sidebar ordering alone. */
+	syncEditedAt?: string;
 	messages: LhMessage[];
 	/** Session-local processed pictures; artifact records carry references only. */
 	imageSnapshots?: Record<string, ImageSnapshot>;

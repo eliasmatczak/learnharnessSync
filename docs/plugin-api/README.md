@@ -32,6 +32,7 @@ The SDK is **type-only**. Call the contexts supplied by LearnHarness, not runtim
 - [native-messages](native-messages.md)
 - [phases](phases.md)
 - [plugin-agents](plugin-agents.md)
+- [plugin-learning-records](plugin-learning-records.md)
 - [plugin-problems](plugin-problems.md)
 - [plugin-questions](plugin-questions.md)
 - [plugin-shortcuts](plugin-shortcuts.md)
@@ -82,10 +83,12 @@ The SDK is **type-only**. Call the contexts supplied by LearnHarness, not runtim
 | [PluginButtonColorState](plugin-ui.md#pluginbuttoncolorstate) | `plugin-ui` |
 | [PluginButtonProps](plugin-ui.md#pluginbuttonprops) | `plugin-ui` |
 | [PluginCallPurpose](plugin-agents.md#plugincallpurpose) | `plugin-agents` |
+| [PluginCapability](plugin-learning-records.md#plugincapability) | `plugin-learning-records` |
 | [PluginCleanup](plugins.md#plugincleanup) | `plugins` |
 | [PluginCodeBlockProps](plugins.md#plugincodeblockprops) | `plugins` |
 | [PluginCodeBlockRenderer](plugins.md#plugincodeblockrenderer) | `plugins` |
 | [PluginComposerProps](plugin-ui.md#plugincomposerprops) | `plugin-ui` |
+| [PluginDesktopLifecycle](plugin-learning-records.md#plugindesktoplifecycle) | `plugin-learning-records` |
 | [PluginDialogProps](plugin-ui.md#plugindialogprops) | `plugin-ui` |
 | [PluginDictationHandle](plugin-ui.md#plugindictationhandle) | `plugin-ui` |
 | [PluginDictationProps](plugin-ui.md#plugindictationprops) | `plugin-ui` |
@@ -99,6 +102,9 @@ The SDK is **type-only**. Call the contexts supplied by LearnHarness, not runtim
 | [PluginInstructions](plugins.md#plugininstructions) | `plugins` |
 | [PluginKnowledgePickerProps](plugin-ui.md#pluginknowledgepickerprops) | `plugin-ui` |
 | [PluginLearningData](plugins.md#pluginlearningdata) | `plugins` |
+| [PluginLearningRecordProvider](plugin-learning-records.md#pluginlearningrecordprovider) | `plugin-learning-records` |
+| [PluginLearningRecordProviders](plugin-learning-records.md#pluginlearningrecordproviders) | `plugin-learning-records` |
+| [PluginLearningRecords](plugin-learning-records.md#pluginlearningrecords) | `plugin-learning-records` |
 | [PluginManifest](plugins.md#pluginmanifest) | `plugins` |
 | [PluginMarkdownProps](plugin-ui.md#pluginmarkdownprops) | `plugin-ui` |
 | [PluginMenuItem](plugin-ui.md#pluginmenuitem) | `plugin-ui` |
@@ -145,6 +151,15 @@ The SDK is **type-only**. Call the contexts supplied by LearnHarness, not runtim
 | [PluginQuestionValidationContext](plugin-questions.md#pluginquestionvalidationcontext) | `plugin-questions` |
 | [PluginQuestionValidationResult](plugin-questions.md#pluginquestionvalidationresult) | `plugin-questions` |
 | [PluginQuestionVariant](plugin-questions.md#pluginquestionvariant) | `plugin-questions` |
+| [PluginRecord](plugin-learning-records.md#pluginrecord) | `plugin-learning-records` |
+| [PluginRecordApplyOptions](plugin-learning-records.md#pluginrecordapplyoptions) | `plugin-learning-records` |
+| [PluginRecordChange](plugin-learning-records.md#pluginrecordchange) | `plugin-learning-records` |
+| [PluginRecordChangeResult](plugin-learning-records.md#pluginrecordchangeresult) | `plugin-learning-records` |
+| [PluginRecordDigest](plugin-learning-records.md#pluginrecorddigest) | `plugin-learning-records` |
+| [PluginRecordKey](plugin-learning-records.md#pluginrecordkey) | `plugin-learning-records` |
+| [PluginRecordKind](plugin-learning-records.md#pluginrecordkind) | `plugin-learning-records` |
+| [PluginRecordKindRead](plugin-learning-records.md#pluginrecordkindread) | `plugin-learning-records` |
+| [PluginRecordReceipt](plugin-learning-records.md#pluginrecordreceipt) | `plugin-learning-records` |
 | [PluginSessionViewContext](plugin-view-context.md#pluginsessionviewcontext) | `plugin-view-context` |
 | [PluginSessionViewInput](plugin-view-context.md#pluginsessionviewinput) | `plugin-view-context` |
 | [PluginSettingsRegistration](plugins.md#pluginsettingsregistration) | `plugins` |
@@ -256,4 +271,4 @@ These are reachable through public data, event, inheritance or helper-type relat
 
 Standard JavaScript/DOM types (`Promise`, `AbortSignal`, `File`, `HTMLElement`, and utility types) use their standard contracts. Pi model/messages/tools and TypeBox schemas use the exact peer versions declared by the bundled SDK's `package.json`. Supply those peers when typechecking; they are development types, not permission to import private LearnHarness runtime modules.
 
-Coverage: **140 public types**, **57 supporting declarations**, **894 declared member signatures/variants**. Generation contains no build timestamps or absolute source paths.
+Coverage: **154 public types**, **57 supporting declarations**, **939 declared member signatures/variants**. Generation contains no build timestamps or absolute source paths.

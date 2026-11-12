@@ -41,6 +41,8 @@ export interface PluginHostDependencies {
 	appVersion: string;
 	createServices(info: { manifest: PluginManifest; directory: string; dataDirectory: string; signal: AbortSignal; cleanup: (fn: PluginCleanup) => void }): {
 		learning: PluginLearningData; inference: PluginInference; agents: PluginAgentService; workers: PluginWorkerService;
+		learningRecords?: PluginBackendContext["learningRecords"];
+		lifecycle?: PluginBackendContext["lifecycle"];
 		createBackgroundTool: PluginBackendContext["createBackgroundTool"];
 	};
 	/** One process-wide pure converter; no backend services are needed for uploads. */

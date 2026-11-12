@@ -31,6 +31,7 @@ const { attachChatGPTChild, trustedSender, chatGPTControl } = require("./chatgpt
 const { createSubscriptions, loadSubscriptionSDK } = require("./subscriptions.cjs");
 const { attachSubscriptionChild, subscriptionControl } = require("./subscription-ipc.cjs");
 const { desktopAPIHeaders } = require("./desktop-api.cjs");
+const { createQuitGate, requestBeforeClose } = require("./before-close.cjs");
 const { openWebSubscriptionBrowser } = require("./web-subscription-browser.cjs");
 const { randomBytes } = require("node:crypto");
 const { spawn } = require("node:child_process");
@@ -154,6 +155,8 @@ let subscriptions = null;
 let subscriptionChild = null;
 // Per-launch request capability, never OAuth tokens and never renderer state.
 let desktopAPISecret = null;
+// Origin of the server this shell spawned; null for an external dev server.
+let ownedServerOrigin = null;
 let reopenWindow = null;
 const trustedAppWindows = new Set();
 
@@ -275,6 +278,13 @@ function waitUntilUp(url, tries = 150) {
 		attempt(tries);
 	});
 }
+
+const quitGate = createQuitGate({
+	request: (signal) => requestBeforeClose(ownedServerOrigin, desktopAPISecret, signal),
+	hideWindows: () => { for (const win of BrowserWindow.getAllWindows()) win.hide(); },
+	quit: () => app.quit(),
+	log: (line) => log(line),
+});
 
 function killServer() {
 	chatgpt?.close();
@@ -526,6 +536,7 @@ function checkForUpdates({ manual = false } = {}) {
 }
 
 function installUpdateNow() {
+	quitGate.bypass(); // An update install quits immediately, without close handlers.
 	// Kill the server BEFORE the quit-and-install (see block comment).
 	try {
 		killServer();
@@ -541,6 +552,15 @@ function setupAutoUpdater() {
 		reportUpdateStatus("disabled");
 		return;
 	}
+	// A self-built package may opt out of the release feed it would otherwise
+	// update from (-c.extraMetadata.lhAutoUpdate=false), e.g. a fork build.
+	try {
+		if (require(path.join(app.getAppPath(), "package.json")).lhAutoUpdate === false) {
+			log("auto-update: disabled by package metadata");
+			reportUpdateStatus("disabled");
+			return;
+		}
+	} catch { /* Unreadable metadata keeps the default behavior. */ }
 	try {
 		autoUpdater = require("electron-updater").autoUpdater;
 	} catch (err) {
@@ -671,8 +691,12 @@ async function main() {
 		if (process.platform !== "darwin") app.quit();
 	});
 
-	// The child must not outlive us — cover every quit path.
-	app.on("before-quit", killServer);
+	// The child must not outlive us — cover every quit path. A regular quit first
+	// lets plugins finish (desktop lifecycle, at most 30 s), then stops the server.
+	app.on("before-quit", (event) => {
+		const enabled = Boolean(serverProcess?.connected && ownedServerOrigin && desktopAPISecret);
+		if (quitGate.beforeQuit(event, { enabled })) killServer();
+	});
 	process.on("exit", killServer);
 	process.on("SIGHUP", killServer);
 
@@ -694,6 +718,7 @@ async function main() {
 	if (!devUrl) {
 		desktopAPISecret = randomBytes(32).toString("hex");
 		const ownedOrigin = new URL(url).origin;
+		ownedServerOrigin = ownedOrigin;
 		// All URLs, not only /api: remove the header again on external redirects.
 		session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ["<all_urls>"] }, (details, callback) => {
 			callback({ requestHeaders: desktopAPIHeaders(details, ownedOrigin, desktopAPISecret, [...trustedAppWindows]) });

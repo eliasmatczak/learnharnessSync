@@ -9,6 +9,15 @@ describe("plugin package contract", () => {
 		assert.equal(parsePluginManifest({ ...manifest, main: undefined, styles: undefined }, "example-plugin", "0.4.0").backend, "backend.cjs");
 		assert.equal(parsePluginManifest({ ...manifest, backend: undefined }, "example-plugin", "1.0.0").main, "main.js");
 	});
+	it("keeps only distinct known capabilities, and only for backend packages", () => {
+		const capabilities = ["learning-records", "desktop-lifecycle"];
+		assert.deepEqual(parsePluginManifest({ ...manifest, capabilities }, "example-plugin", "0.3.7").capabilities, capabilities);
+		assert.equal("capabilities" in parsePluginManifest({ ...manifest, capabilities: [] }, "example-plugin", "0.3.7"), false);
+		for (const bad of ["learning-records", ["learning-records", "learning-records"], ["github"], [1]]) {
+			assert.throws(() => parsePluginManifest({ ...manifest, capabilities: bad }, "example-plugin", "0.3.7"), /capabilities/);
+		}
+		assert.throws(() => parsePluginManifest({ ...manifest, backend: undefined, capabilities }, "example-plugin", "0.3.7"), /backend/);
+	});
 	it("refuses incompatible API/app versions before code executes", () => {
 		assert.throws(() => parsePluginManifest({ ...manifest, apiVersion: 2 }, "example-plugin", "0.3.7"), /apiVersion/);
 		assert.throws(() => parsePluginManifest(manifest, "example-plugin", "0.3.6"), /Requires/);

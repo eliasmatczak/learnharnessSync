@@ -5,6 +5,7 @@ import { stores } from "./stores.ts";
 import { sourceDirectory } from "./source-organization.ts";
 import { deleteIdleChatRecord, runningWorkBlocker } from "./chats.ts";
 import { graphRevision } from "./graph.ts";
+import { removeOriginalSource } from "./learning-records/source-originals.ts";
 
 export class SourceDeletionError extends Error {
 	constructor(message: string, public status = 400, public code = "invalid_source_deletion") { super(message); }
@@ -38,7 +39,10 @@ export function deleteSources(raw: unknown): SourceDirectory & { graphRevision: 
 	// Clear the whole selected batch in one graph rewrite. Kept chats lose
 	// coverage/checkpoints too, so their unchanged messages can be re-extracted.
 	deleteSourcesTraces(stores.graphStore, new Set(targets.map((s) => s.id)), "delete-nodes");
-	stores.graphStore.deleteSources(new Set(targets.filter((s) => s.kind === "notes").map((s) => s.id)));
+	const notesIds = targets.filter((s) => s.kind === "notes").map((s) => s.id);
+	// Keep the source entry available for retry if removing its original fails.
+	for (const id of notesIds) removeOriginalSource(id);
+	stores.graphStore.deleteSources(new Set(notesIds));
 	const removed = new Set(request.sourceIds.filter((id) => !directory.sources.some((s) => s.id === id)));
 	for (const entry of targets) {
 		if (entry.kind === "chat" && request.deleteSessions) {

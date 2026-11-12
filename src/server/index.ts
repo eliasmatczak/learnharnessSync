@@ -65,3 +65,7 @@ export { claudeCodeInstallationResponse } from "./claude-code.ts";
 // No import side effects; the boot sync lives in stores.ts.
 export * from "./custom-provider.ts";
 export { customProviderGet, customProviderMutation } from "./custom-provider-http.ts";
+// Desktop lifecycle (plugin close handlers) and the imported-file capture for sync.
+export { desktopLifecycle } from "./desktop-lifecycle.ts";
+export { browserOnlyMode } from "./desktop-access.ts";
+export { saveImportedOriginal } from "./learning-records/source-originals.ts";

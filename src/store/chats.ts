@@ -41,13 +41,14 @@ function createChat(title: string, kind?: "practice"): ChatRecord {
 		title: title.trim() || "Untitled session",
 		createdAt: now,
 		updatedAt: now,
+		syncEditedAt: now,
 		messages: [],
 		// Practice sessions carry the marker; teach stays ABSENT (absence
 		// reads as teach — pre-practice records never migrate).
 		...(kind === "practice" ? { kind: "practice" as const } : {}),
 	};
 	fs.mkdirSync(PATHS.chats, { recursive: true });
-	writeChat(record);
+	writeChat(record, now);
 	emit("chats-changed", {});
 	return { ...record, version: CURRENT_CHAT_VERSION }; // the in-memory twin of what landed on disk
 }
@@ -56,8 +57,9 @@ function createChat(title: string, kind?: "practice"): ChatRecord {
  *  record persist goes through here and carries the CURRENT version stamp —
  *  lazy migration means existing files only get stamped on their next write.
  *  A future-version guard lives on the read side (getChat). */
-function writeChat(record: ChatRecord): void {
-	writeFileAtomicSync(chatFile(record.id), JSON.stringify({ ...record, version: CURRENT_CHAT_VERSION }, null, "\t"), { allowInPlaceFallback: true });
+function writeChat(record: ChatRecord, editedAt = new Date().toISOString()): void {
+	writeFileAtomicSync(chatFile(record.id), JSON.stringify({ ...record, syncEditedAt: editedAt, version: CURRENT_CHAT_VERSION }, null, "\t"), { allowInPlaceFallback: true });
+	record.syncEditedAt = editedAt;
 }
 
 function getChat(id: string): ChatRecord | null {

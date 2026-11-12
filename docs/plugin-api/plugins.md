@@ -256,6 +256,9 @@ export interface PluginBackendContext {
     readonly signal: AbortSignal;
     cleanup(dispose: PluginCleanup): void;
     learning: PluginLearningData;
+    learningRecords?: PluginLearningRecords;
+    learningRecordProviders?: PluginLearningRecordProviders;
+    lifecycle?: PluginDesktopLifecycle;
     inference: PluginInference;
     agents: PluginAgentService;
     workers: PluginWorkerService;
@@ -272,7 +275,7 @@ export interface PluginBackendContext {
 }
 ```
 
-**Related types:** [PluginAgentService](plugin-agents.md#pluginagentservice), [PluginBackgroundTool](plugin-workers.md#pluginbackgroundtool), [PluginCleanup](plugins.md#plugincleanup), [PluginInference](plugins.md#plugininference), [PluginInstructions](plugins.md#plugininstructions), [PluginLearningData](plugins.md#pluginlearningdata), [PluginManifest](plugins.md#pluginmanifest), [PluginProblemTypeDefinition](plugin-problems.md#pluginproblemtypedefinition), [PluginQuestionTypeDefinition](plugin-questions.md#pluginquestiontypedefinition), [PluginToolContext](plugins.md#plugintoolcontext), [PluginTools](plugins.md#plugintools), [PluginWorkerService](plugin-workers.md#pluginworkerservice), [ServerEvent](events.md#serverevent).
+**Related types:** [PluginAgentService](plugin-agents.md#pluginagentservice), [PluginBackgroundTool](plugin-workers.md#pluginbackgroundtool), [PluginCleanup](plugins.md#plugincleanup), [PluginDesktopLifecycle](plugin-learning-records.md#plugindesktoplifecycle), [PluginInference](plugins.md#plugininference), [PluginInstructions](plugins.md#plugininstructions), [PluginLearningData](plugins.md#pluginlearningdata), [PluginLearningRecordProviders](plugin-learning-records.md#pluginlearningrecordproviders), [PluginLearningRecords](plugin-learning-records.md#pluginlearningrecords), [PluginManifest](plugins.md#pluginmanifest), [PluginProblemTypeDefinition](plugin-problems.md#pluginproblemtypedefinition), [PluginQuestionTypeDefinition](plugin-questions.md#pluginquestiontypedefinition), [PluginToolContext](plugins.md#plugintoolcontext), [PluginTools](plugins.md#plugintools), [PluginWorkerService](plugin-workers.md#pluginworkerservice), [ServerEvent](events.md#serverevent).
 
 **Member index** (including nested object members; inherited members are defined in the linked base types):
 
@@ -282,6 +285,9 @@ export interface PluginBackendContext {
 - [signal](#pluginbackendcontext-signal)
 - [cleanup](#pluginbackendcontext-cleanup)
 - [learning](#pluginbackendcontext-learning)
+- [learningRecords](#pluginbackendcontext-learningrecords)
+- [learningRecordProviders](#pluginbackendcontext-learningrecordproviders)
+- [lifecycle](#pluginbackendcontext-lifecycle)
 - [inference](#pluginbackendcontext-inference)
 - [agents](#pluginbackendcontext-agents)
 - [workers](#pluginbackendcontext-workers)
@@ -347,6 +353,30 @@ Read-only native learning records; not a programmable core-data write API.
 
 ```ts
 learning: PluginLearningData;
+```
+
+### PluginBackendContext learningRecords
+
+Versioned conditional record access; only with the "learning-records" capability.
+
+```ts
+learningRecords?: PluginLearningRecords;
+```
+
+### PluginBackendContext learningRecordProviders
+
+Active-store registration; only for core plugins with "learning-records:provide".
+
+```ts
+learningRecordProviders?: PluginLearningRecordProviders;
+```
+
+### PluginBackendContext lifecycle
+
+Desktop close hook; only with "desktop-lifecycle" in the desktop app.
+
+```ts
+lifecycle?: PluginDesktopLifecycle;
 ```
 
 ### PluginBackendContext inference
@@ -1590,8 +1620,11 @@ export interface PluginManifest {
     main?: string;
     backend?: string;
     styles?: string;
+    capabilities?: PluginCapability[];
 }
 ```
+
+**Related types:** [PluginCapability](plugin-learning-records.md#plugincapability).
 
 **Member index** (including nested object members; inherited members are defined in the linked base types):
 
@@ -1605,6 +1638,7 @@ export interface PluginManifest {
 - [main](#pluginmanifest-main)
 - [backend](#pluginmanifest-backend)
 - [styles](#pluginmanifest-styles)
+- [capabilities](#pluginmanifest-capabilities)
 
 ### PluginManifest apiVersion
 
@@ -1668,6 +1702,15 @@ backend?: string;
 
 ```ts
 styles?: string;
+```
+
+### PluginManifest capabilities
+
+Opt-in host capabilities (plugin-learning-records.ts). Requested, not granted:
+the matching context fields exist only where the host supports them.
+
+```ts
+capabilities?: PluginCapability[];
 ```
 
 ## PluginNotification

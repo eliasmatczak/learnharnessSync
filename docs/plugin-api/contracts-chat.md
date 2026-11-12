@@ -155,6 +155,7 @@ export interface ChatRecord {
     title: string;
     createdAt: string;
     updatedAt: string;
+    syncEditedAt?: string;
     messages: LhMessage[];
     imageSnapshots?: Record<string, ImageSnapshot>;
     kind?: ChatKind;
@@ -175,6 +176,7 @@ export interface ChatRecord {
 - [title](#chatrecord-title)
 - [createdAt](#chatrecord-createdat)
 - [updatedAt](#chatrecord-updatedat)
+- [syncEditedAt](#chatrecord-synceditedat)
 - [messages](#chatrecord-messages)
 - [imageSnapshots](#chatrecord-imagesnapshots)
 - [kind](#chatrecord-kind)
@@ -207,6 +209,14 @@ createdAt: string;
 
 ```ts
 updatedAt: string;
+```
+
+### ChatRecord syncEditedAt
+
+Last persisted edit, including changes that leave sidebar ordering alone.
+
+```ts
+syncEditedAt?: string;
 ```
 
 ### ChatRecord messages

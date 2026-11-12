@@ -22,6 +22,9 @@ import type { AgentBuildOptions } from "../agent/teacher-agent.ts";
 import { stores } from "./stores.ts";
 import { isTurnRunning } from "./turn-liveness.ts";
 import { compactionInFlight } from "./compaction.ts";
+import { learningRecordService } from "./learning-records/index.ts";
+import { desktopLifecycle } from "./desktop-lifecycle.ts";
+import { browserOnlyMode } from "./desktop-access.ts";
 
 export const pluginDirectory = path.join(/* turbopackIgnore: true */ PATHS.data, "plugins");
 // Explicitly staged by build-server, not discovered by Next's filesystem tracer.
@@ -71,7 +74,13 @@ function runtime(): Runtime {
 				engineFor: inference.engineFor, onUsage: inference.onUsage, signal,
 				onChange: workerActivity,
 			});
-			return { learning, inference: inference.inference, agents, workers,
+			// Granted on request: a missing capability leaves the field absent.
+			const learningRecords = manifest.capabilities?.includes("learning-records")
+				? learningRecordService().forPlugin(manifest.id) : undefined;
+			const lifecycle = manifest.capabilities?.includes("desktop-lifecycle") && !browserOnlyMode()
+				? desktopLifecycle().forPlugin(signal) : undefined;
+			return { learning, inference: inference.inference, agents, workers, ...(learningRecords ? { learningRecords } : {}),
+				...(lifecycle ? { lifecycle } : {}),
 				createBackgroundTool(context, definition) {
 					return createPluginBackgroundTool({
 						pluginId: manifest.id, context, definition, workers, signal, jobStore: stores.jobStore,

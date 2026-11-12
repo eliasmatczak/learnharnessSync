@@ -14,6 +14,8 @@ import type { ServerEvent } from "./events.ts";
 import type { PluginAgentService, PluginCallPurpose, PluginModelSpec } from "./plugin-agents.ts";
 import type { PluginBackgroundMeta, PluginBackgroundTool, PluginWorkerService } from "./plugin-workers.ts";
 export type * from "./plugin-workers.ts";
+import type { PluginCapability, PluginDesktopLifecycle, PluginLearningRecordProviders, PluginLearningRecords } from "./plugin-learning-records.ts";
+export type * from "./plugin-learning-records.ts";
 import type { PluginQuestionRenderer, PluginQuestionTypeDefinition } from "./plugin-questions.ts";
 export type * from "./plugin-questions.ts";
 import type { PluginProblemTypeDefinition, PluginProblemRenderer } from "./plugin-problems.ts";
@@ -22,6 +24,8 @@ import type { PluginSubmissionInterceptor } from "./plugin-submissions.ts";
 export type * from "./plugin-submissions.ts";
 
 export const PLUGIN_API_VERSION = 1 as const;
+/** Capabilities a manifest may request (plugin-learning-records.ts). */
+export const PLUGIN_CAPABILITIES: readonly PluginCapability[] = ["learning-records", "learning-records:provide", "desktop-lifecycle"];
 export const PLUGIN_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Release activation/mount resources; the host accepts synchronous or async cleanup. */
 export type PluginCleanup = () => void | Promise<void>;
@@ -38,6 +42,9 @@ export interface PluginManifest {
 	/** Bundled Node CommonJS module. Node builtins are available. */
 	backend?: string;
 	styles?: string;
+	/** Opt-in host capabilities (plugin-learning-records.ts). Requested, not granted:
+	 * the matching context fields exist only where the host supports them. */
+	capabilities?: PluginCapability[];
 }
 export interface PluginInfo {
 	id: string;
@@ -147,6 +154,12 @@ export interface PluginBackendContext {
 	cleanup(dispose: PluginCleanup): void;
 	/** Read-only native learning records; not a programmable core-data write API. */
 	learning: PluginLearningData;
+	/** Versioned conditional record access; only with the "learning-records" capability. */
+	learningRecords?: PluginLearningRecords;
+	/** Active-store registration; only for core plugins with "learning-records:provide". */
+	learningRecordProviders?: PluginLearningRecordProviders;
+	/** Desktop close hook; only with "desktop-lifecycle" in the desktop app. */
+	lifecycle?: PluginDesktopLifecycle;
 	/** Host-authenticated raw model requests, scoped to activation; can incur cost. */
 	inference: PluginInference;
 	/** Persistent plugin conversations, not native data/chats sessions. */
@@ -397,9 +410,13 @@ export function parsePluginManifest(value: unknown, folder: string, appVersion: 
 	for (const [key, ext] of [["main", ".js"], ["backend", ".cjs"], ["styles", ".css"]] as const) {
 		if (m[key] !== undefined && (typeof m[key] !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(m[key]) || !m[key].endsWith(ext))) throw new Error(`Manifest ${key} must name a root ${ext} file`);
 	}
+	if (m.capabilities !== undefined && (!Array.isArray(m.capabilities) || new Set(m.capabilities).size !== m.capabilities.length ||
+		!m.capabilities.every((c) => (PLUGIN_CAPABILITIES as readonly unknown[]).includes(c)))) throw new Error("Manifest capabilities must list distinct known capabilities");
+	if (Array.isArray(m.capabilities) && m.capabilities.length && !m.backend) throw new Error("capabilities require a backend entry");
 	if (!m.main && !m.backend) throw new Error("A plugin needs a main or backend entry");
 	if (m.styles && !m.main) throw new Error("styles requires a frontend main entry");
 	return { apiVersion: 1, id: folder, name: m.name as string, version: m.version as string, minAppVersion: m.minAppVersion as string,
 		...(m.description !== undefined ? { description: m.description as string } : {}), ...(m.author !== undefined ? { author: m.author as string } : {}),
-		...(m.main ? { main: m.main as string } : {}), ...(m.backend ? { backend: m.backend as string } : {}), ...(m.styles ? { styles: m.styles as string } : {}) };
+		...(m.main ? { main: m.main as string } : {}), ...(m.backend ? { backend: m.backend as string } : {}), ...(m.styles ? { styles: m.styles as string } : {}),
+		...(Array.isArray(m.capabilities) && m.capabilities.length ? { capabilities: [...m.capabilities] as PluginCapability[] } : {}) };
 }
