@@ -123,8 +123,7 @@ export async function POST(request: Request) {
 					results.push({ filePath, requestIndex, outcome: "failed", ok: false, error: notes.error });
 					continue;
 				}
-				sourceDirectory.registerImport(filePath);
-				const stats = await extraction.importNotes({ filePath, text: notes.text });
+				const stats = await extraction.importNotes({ filePath, text: notes.text }, () => sourceDirectory.registerImport(filePath));
 				let notice = notes.notice;
 				try { saveImportedOriginal(filePath, file.name, notes.bytes); }
 				catch { notice = [notice, "The original file could not be saved for sync."].filter(Boolean).join(" "); }
